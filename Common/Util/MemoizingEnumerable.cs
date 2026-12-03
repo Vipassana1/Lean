@@ -49,9 +49,29 @@ namespace QuantConnect.Util
                 }
                 if (_buffer == null)
                 {
-                    foreach (var item in this) {}
+                    foreach (var _ in this) {}
                 }
                 return _buffer.Count;
+            }
+        }
+
+        /// <summary>
+        /// Gets whether the enumerable is empty. This will force enumeration of the first item if it has not already been enumerated.
+        /// </summary>
+        public bool Empty
+        {
+            get
+            {
+                if (!Enabled)
+                {
+                    throw new InvalidOperationException("Empty is not supported when memoization is disabled");
+                }
+                if (_buffer == null || _buffer.Count == 0)
+                {
+                    using var enumerator = GetEnumerator();
+                    return !enumerator.MoveNext();
+                }
+                return _buffer.Count == 0;
             }
         }
 

@@ -27,7 +27,7 @@ namespace QuantConnect.Algorithm.CSharp
 {
     /// <summary>
     /// Framework algorithm that uses the <see cref="PearsonCorrelationPairsTradingAlphaModel"/>.
-    /// This model extendes <see cref="BasePairsTradingAlphaModel"/> and uses Pearson correlation
+    /// This model extends <see cref="BasePairsTradingAlphaModel"/> and uses Pearson correlation
     /// to rank the pairs trading candidates and use the best candidate to trade.
     /// </summary>
     public class PearsonCorrelationPairsTradingAlphaModelFrameworkAlgorithm : QCAlgorithm, IRegressionAlgorithmDefinition
@@ -107,7 +107,7 @@ namespace QuantConnect.Algorithm.CSharp
             {"Net Profit", "0.295%"},
             {"Sharpe Ratio", "4.205"},
             {"Sortino Ratio", "0"},
-            {"Probabilistic Sharpe Ratio", "61.706%"},
+            {"Probabilistic Sharpe Ratio", "61.122%"},
             {"Loss Rate", "50%"},
             {"Win Rate", "50%"},
             {"Profit-Loss Ratio", "1.18"},

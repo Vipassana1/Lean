@@ -89,7 +89,7 @@ namespace QuantConnect.Tests.Common.Securities.Options
 
             foreach (var data in _optionUniverseFile)
             {
-                string csv = null;
+                string csv;
                 if (data.Symbol.SecurityType.IsOption())
                 {
                     csv = OptionUniverse.ToCsv(data.Symbol, data.Open, data.High, data.Low, data.Close, data.Volume, data.OpenInterest,
@@ -104,7 +104,8 @@ namespace QuantConnect.Tests.Common.Securities.Options
             }
 
             var csvString = stringBuilder.ToString();
-            Assert.AreEqual(TestOptionUniverseFile, csvString);
+            // the expected text has the line endings of this file, which depend on how the repository was checked out
+            Assert.AreEqual(TestOptionUniverseFile.ReplaceLineEndings(), csvString.ReplaceLineEndings());
         }
     }
 }

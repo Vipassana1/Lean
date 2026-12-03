@@ -324,6 +324,21 @@ namespace QuantConnect.Securities.Option
         }
 
         /// <summary>
+        /// Creates a copy of this option that holds the given position and shares everything else with it,
+        /// such as its prices, local time and models
+        /// </summary>
+        /// <param name="averagePrice">The average price of the position</param>
+        /// <param name="quantity">The quantity of the position</param>
+        internal Option WithHoldings(decimal averagePrice, decimal quantity)
+        {
+            var copy = (Option)MemberwiseClone();
+            copy.Holdings = new OptionHolding(copy, Holdings.CurrencyConverter);
+            copy.Holdings.SetHoldings(averagePrice, quantity);
+            copy.Holdings.UpdateMarketPrice(Holdings.Price);
+            return copy;
+        }
+
+        /// <summary>
         /// Checks if option is eligible for automatic exercise on expiration
         /// </summary>
         public bool IsAutoExercised(decimal underlyingPrice)
@@ -574,7 +589,9 @@ namespace QuantConnect.Securities.Option
             ContractFilter = new FuncSecurityDerivativeFilter<OptionUniverse>(universe =>
             {
                 var optionUniverse = universe as OptionFilterUniverse;
-                var result = universeFunc(optionUniverse);
+                //A null result is allowed: filter methods modify the universe in place,
+                //returning it is only necessary for chaining
+                var result = universeFunc(optionUniverse) ?? optionUniverse;
                 return result.ApplyTypesFilter();
             });
             ContractFilter.Asynchronous = false;
@@ -599,6 +616,13 @@ namespace QuantConnect.Securities.Option
                     //this exception because we are using Py.GIL() and it will see the error set
                     OptionFilterUniverse filter;
                     List<Symbol> list;
+
+                    //A None result is allowed: filter methods modify the universe in place,
+                    //returning it is only necessary for chaining
+                    if (result == null || result.IsNone())
+                    {
+                        return optionUniverse.ApplyTypesFilter();
+                    }
 
                     if ((result).TryConvert(out filter))
                     {

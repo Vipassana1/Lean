@@ -199,7 +199,7 @@ namespace QuantConnect.Python
 
             if(!Directory.Exists(pathToVirtualEnv))
             {
-                Log.Error($@"PythonIntializer.ActivatePythonVirtualEnvironment(): {
+                Log.Error($@"PythonInitializer.ActivatePythonVirtualEnvironment(): {
                     Messages.PythonInitializer.VirutalEnvironmentNotFound(pathToVirtualEnv)}");
                 return false;
             }
@@ -228,12 +228,12 @@ namespace QuantConnect.Python
             if(!includeSystemPackages.HasValue)
             {
                 includeSystemPackages = true;
-                Log.Error($@"PythonIntializer.ActivatePythonVirtualEnvironment(): {
+                Log.Error($@"PythonInitializer.ActivatePythonVirtualEnvironment(): {
                     Messages.PythonInitializer.FailedToFindSystemPackagesConfiguration(pathToVirtualEnv, configFile)}");
             }
             else
             {
-                Log.Trace($@"PythonIntializer.ActivatePythonVirtualEnvironment(): {
+                Log.Trace($@"PythonInitializer.ActivatePythonVirtualEnvironment(): {
                     Messages.PythonInitializer.SystemPackagesConfigurationFound(pathToVirtualEnv, includeSystemPackages.Value)}");
             }
 
@@ -276,6 +276,13 @@ namespace QuantConnect.Python
                 sys.prefix = PathToVirtualEnv;
                 sys.exec_prefix = PathToVirtualEnv;
 
+                // libraries like joblib and multiprocessing start their worker processes with this interpreter, so they run in our venv too
+                var interpreter = Path.GetFullPath(Path.Combine(PathToVirtualEnv, OS.IsWindows ? "Scripts/python.exe" : "bin/python"));
+                if (File.Exists(interpreter))
+                {
+                    sys.executable = interpreter;
+                }
+
                 using dynamic site = Py.Import("site");
                 // This has to be overwritten because site module may already have been loaded by the interpreter (but not run yet)
                 site.PREFIXES = new List<PyObject> { sys.prefix, sys.exec_prefix };
@@ -298,7 +305,7 @@ namespace QuantConnect.Python
                         path.Add((string)p);
                     }
 
-                    Log.Debug($"PythonIntializer.InitPythonVirtualEnvironment(): PYTHONHOME: {os.getenv("PYTHONHOME")}." +
+                    Log.Debug($"PythonInitializer.InitPythonVirtualEnvironment(): PYTHONHOME: {os.getenv("PYTHONHOME")}." +
                         $" PYTHONPATH: {os.getenv("PYTHONPATH")}." +
                         $" sys.executable: {sys.executable}." +
                         $" sys.prefix: {sys.prefix}." +
